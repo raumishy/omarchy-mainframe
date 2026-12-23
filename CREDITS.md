@@ -15,6 +15,7 @@ Found through [Openverse](https://openverse.org). Thank you to every artist who 
 ## Sounds
 `sounds/modem.wav` and `sounds/logoff.wav` were synthesized from scratch by `tools/make-sounds.py` (no recordings, no samples). MIT, like the code.
 The modem dials 867-5309. Jenny, we got your number.
+`sounds/typing.wav` and `sounds/key.wav` are Raum's real Razer BlackWidow V3 Quartz (clicky green switches), recorded in the garage, cut into clicks and rearranged. MIT. The keyboard asked for no royalties.
 
 ## Everything else
 Code, theme colors, screensaver, quips and the bar plugin: Raum & Wren, MIT (see LICENSE).
