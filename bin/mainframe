@@ -6,6 +6,7 @@
 #   mainframe rain    falling green code (Ctrl+C to stop)
 #   mainframe enhance [image]   Hollywood-grade image enhancement
 #   mainframe status  am I in?
+#   mainframe consequences on|off|test|status   ridiculous "consequences" while jacked in
 #   mainframe -h      the full help screen
 export PATH="/usr/share/omarchy/bin:$PATH"
 HOME_DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # the installed package folder
@@ -17,6 +18,9 @@ quip() {   # now and then, a random line from lib/quips.txt
   local lines; mapfile -t lines < <(grep -v '^#' "$HERE/quips.txt" 2>/dev/null | grep .)
   [ ${#lines[@]} -gt 0 ] && echo -e "\033[2m  // ${lines[RANDOM % ${#lines[@]}]}\033[0m"
 }
+CPID="$ST/consequences.pid"; COFF="$ST/consequences.off"
+cons_start() { [ -f "$COFF" ] && return 0; cons_stop; setsid bash "$HERE/consequences.sh" "$HERE/consequences.txt" "$FLAG" >/dev/null 2>&1 & echo $! > "$CPID"; }
+cons_stop()  { [ -f "$CPID" ] && kill "$(cat "$CPID")" 2>/dev/null; rm -f "$CPID"; }
 play() {   # play one of our sounds with whatever player the system has
   local f="$SOUNDS/$1.wav"; [ -f "$f" ] || return 0
   for p in pw-play paplay aplay; do command -v "$p" >/dev/null && { "$p" "$f" >/dev/null 2>&1 & return 0; }; done
@@ -33,13 +37,16 @@ case "${1:-status}" in
     echo -e "\033[92mDIALING... 867-5309\033[0m"
     omarchy theme set "Mainframe" >/dev/null 2>&1
     mkdir -p "$(dirname "$SS")"; cp "$SS" "$ST/prev-screensaver" 2>/dev/null; cp "$HERE/screensaver.txt" "$SS"
-    touch "$FLAG"; wait
+    touch "$FLAG"; cons_start; wait
     echo -e "\033[92;1mI'M IN.\033[0m  (try: mainframe crack · mainframe rain · mainframe off)"; quip ;;
   off)
     [ -f "$FLAG" ] || { echo "you're not in the mainframe."; exit 0; }
     prev=$(cat "$PREV" 2>/dev/null)
     [ -n "$prev" ] && [ "$prev" != "Mainframe" ] && omarchy theme set "$prev" >/dev/null 2>&1
-    rm -f "$FLAG"
+    rm -f "$FLAG"; cons_stop
+    if [ $((RANDOM % 3)) -eq 0 ]; then
+      for l in "COVERING TRACKS ......" "DELETING LOGS ........." "(there were no logs.)"; do echo -e "\033[2m  $l\033[0m"; sleep 0.4; done
+    fi
     if [ -f "$ST/prev-screensaver" ]; then cp "$ST/prev-screensaver" "$SS"; else rm -f "$SS"; fi
     play logoff; echo "logged off. back to ${prev:-your usual theme}. nobody saw anything."; quip ;;
   crack) python3 "$HERE/crack.py" ;;
@@ -65,6 +72,13 @@ PY
     fi ;;
   hold)   # used by the bar panel: run a toy, then keep the window open until a key is pressed
     shift; "$0" "$@"; printf '\n  \033[2m[ press any key to close ]\033[0m'; read -rsn1 ;;
+  consequences)
+    case "${2:-status}" in
+      on)   rm -f "$COFF"; [ -f "$FLAG" ] && cons_start; echo "consequences: ON. the mainframe will fight back (ridiculously)." ;;
+      off)  touch "$COFF"; cons_stop; echo "consequences: off. the mainframe sulks quietly." ;;
+      test) bash "$HERE/consequences.sh" "$HERE/consequences.txt" "$FLAG" now; echo "(that was one consequence.)" ;;
+      *)    [ -f "$COFF" ] && echo "consequences: off" || echo "consequences: on (while jacked in, every 5-15 min)" ;;
+    esac ;;
   status) [ -f "$FLAG" ] && echo "IN THE MAINFRAME 😎" || echo "civilian mode" ;;
   -h|--help|help)
     G=$'\033[92m'; B=$'\033[1m'; C=$'\033[96m'; M=$'\033[95m'; D=$'\033[2m'; X=$'\033[0m'
@@ -82,6 +96,7 @@ ${C}COMMANDS${X}
   ${G}mainframe rain${X}     falling green code in this terminal (Ctrl+C to stop)
   ${G}mainframe enhance${X}  ENHANCE. (inverts the Gaussian quantum blur; returns the same blob)
   ${G}mainframe status${X}   are you in?
+  ${G}mainframe consequences on|off|test${X}   while you're in, the mainframe fights back. ridiculously.
   ${G}mainframe -h${X}       this screen
 
 ${C}WHAT "ON" CHANGES${X}  ${D}(and "off" puts back)${X}

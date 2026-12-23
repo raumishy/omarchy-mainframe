@@ -1,0 +1,20 @@
+# Consequences: things that "happen" while you're jacked in. One per line: SCARE | PUNCHLINE
+# RULES (enforced by tests/no-real-alerts.sh):
+#  - It must be obviously ridiculous. Never imitate a real system, security or error message.
+#  - The punchline always arrives within seconds.
+#  - Never mention files, disks, encryption, viruses, ransom, updates, passwords, accounts or payments.
+TRACE DETECTED: 12%... 47%... 99%... | TRACE COMPLETE. They found you. They're sending a strongly worded email.
+A van has parked outside. | It's the ice cream truck. You're fine. Get a popsicle.
+Your firewall has been bypassed! | ...by a squirrel. He's gone now. He took nothing but your respect.
+Incoming transmission from the Gibson... | It's a newsletter. You may unsubscribe at any time.
+Agents are approaching your location. | They're your houseplants. They need water.
+Someone is hacking you back! | It's you, from earlier. You left caps lock on.
+The mainframe is overheating! | That's just your laptop. Maybe lift it off the blanket.
+Satellite uplink established. | It's a pigeon holding a USB stick. Treat him with respect.
+INTRUSION DETECTED in sector 7G. | Sector 7G is the fridge. Someone ate your leftovers.
+Your signal is being rerouted through 42 countries... | ...which turned out to be the answer. Nobody remembers the question. Also Antarctica. It's very tired now. Let it rest.
+A rival hacker has entered the chat. | It's a cat walking across a keyboard. Respect the cat.
+The mainframe demands a sacrifice. | One (1) cookie will do. It accepts snickerdoodles.
+ALERT: hacker energy at dangerous levels. | Please stand up, stretch, and drink some water.
+The script kitties are attacking! | False alarm. They're napping in a sunbeam. As kitties do.
+Someone in a dark room is typing very fast. | It's you. Keep going. You look incredible.
