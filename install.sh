@@ -29,7 +29,9 @@ chmod +x "$DEST/bin/mainframe" "$DEST/lib/"*.py
 ln -sfn "$DEST/bin/mainframe" "$BIN/mainframe"
 rm -rf "$THEME"; cp -r "$SRC/theme" "$THEME"
 rm -rf "$PLUGIN"; cp -r "$SRC/plugin/raum.mainframe" "$PLUGIN"
-omarchy bar put raum.mainframe --section right >/dev/null 2>&1 \
-  || echo "${D}(couldn't add the bar button automatically: run 'omarchy bar put raum.mainframe')${X}"
+# "enable" both switches the plugin on and places it (a previous uninstall may have left it disabled).
+omarchy plugin enable raum.mainframe --section right >/dev/null 2>&1 \
+  || omarchy bar put raum.mainframe --section right >/dev/null 2>&1 \
+  || echo "${D}(couldn't add the bar button automatically: run 'omarchy plugin enable raum.mainframe')${X}"
 case ":$PATH:" in *":$BIN:"*) ;; *) echo "${D}note: $BIN isn't on your PATH yet; add it, or run $BIN/mainframe${X}" ;; esac
 echo "${G}Installed.${X} Try: ${G}mainframe on${X}  ·  ${G}mainframe -h${X}  ·  or click the hat-and-sunglasses on your bar."
