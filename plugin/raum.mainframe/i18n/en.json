@@ -1,0 +1,13 @@
+{
+  "tooltip.out": "Mainframe: civilian mode (left: panel · right: jack in)",
+  "tooltip.in": "Mainframe: I'M IN (left: panel · right: log off)",
+  "title": "MAINFRAME",
+  "status.in": "ZERO-POINT CORE: ONLINE · I'M IN",
+  "status.out": "CIVILIAN MODE",
+  "button.jackin": "JACK IN",
+  "button.logoff": "LOG OFF",
+  "button.crack": "CRACK",
+  "button.rain": "RAIN",
+  "button.enhance": "ENHANCE",
+  "footer": "Hacks absolutely nothing. It's a wren in a trench coat."
+}

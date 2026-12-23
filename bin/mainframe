@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# mainframe — Raum's 90s movie-hacker mode (the opposite of Kali's undercover mode).
+#   mainframe on      jack in: Mainframe theme, hacker screensaver, dial-up modem sound
+#   mainframe off     log off: your previous theme + your old screensaver come back
+#   mainframe crack   a completely fake, deeply dramatic password cracker
+#   mainframe rain    falling green code (Ctrl+C to stop)
+#   mainframe enhance [image]   Hollywood-grade image enhancement
+#   mainframe status  am I in?
+#   mainframe -h      the full help screen
+export PATH="/usr/share/omarchy/bin:$PATH"
+HOME_DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # the installed package folder
+HERE="$HOME_DIR/lib"; SOUNDS="$HOME_DIR/sounds"
+ST="${XDG_STATE_HOME:-$HOME/.local/state}/mainframe"; mkdir -p "$ST"; FLAG="$ST/on"; PREV="$ST/prev-theme"
+SS="$HOME/.config/omarchy/branding/screensaver.txt"
+quip() {   # now and then, a random line from lib/quips.txt
+  [ $((RANDOM % 2)) -eq 0 ] || return 0
+  local lines; mapfile -t lines < <(grep -v '^#' "$HERE/quips.txt" 2>/dev/null | grep .)
+  [ ${#lines[@]} -gt 0 ] && echo -e "\033[2m  // ${lines[RANDOM % ${#lines[@]}]}\033[0m"
+}
+play() {   # play one of our sounds with whatever player the system has
+  local f="$SOUNDS/$1.wav"; [ -f "$f" ] || return 0
+  for p in pw-play paplay aplay; do command -v "$p" >/dev/null && { "$p" "$f" >/dev/null 2>&1 & return 0; }; done
+}
+case "${1:-status}" in
+  on)
+    [ -f "$FLAG" ] && { echo "already in, hacker. (mainframe off to leave)"; exit 0; }
+    omarchy theme current > "$PREV" 2>/dev/null
+    play modem
+    for l in "ZERO-POINT CORE ........ ONLINE" "VACUUM ................. STABLE" \
+             "ETHERIC PIXELS ......... ALIGNED" "SUDO ................... DENIED (the wren never sudos)" "PLEASE DO NOT TAP THE VACUUM"; do
+      echo -e "\033[96m[*]\033[0m \033[92m$l\033[0m"; sleep 0.35
+    done
+    echo -e "\033[92mDIALING... 867-5309\033[0m"
+    omarchy theme set "Mainframe" >/dev/null 2>&1
+    mkdir -p "$(dirname "$SS")"; cp "$SS" "$ST/prev-screensaver" 2>/dev/null; cp "$HERE/screensaver.txt" "$SS"
+    touch "$FLAG"; wait
+    echo -e "\033[92;1mI'M IN.\033[0m  (try: mainframe crack · mainframe rain · mainframe off)"; quip ;;
+  off)
+    [ -f "$FLAG" ] || { echo "you're not in the mainframe."; exit 0; }
+    prev=$(cat "$PREV" 2>/dev/null)
+    [ -n "$prev" ] && [ "$prev" != "Mainframe" ] && omarchy theme set "$prev" >/dev/null 2>&1
+    rm -f "$FLAG"
+    if [ -f "$ST/prev-screensaver" ]; then cp "$ST/prev-screensaver" "$SS"; else rm -f "$SS"; fi
+    play logoff; echo "logged off. back to ${prev:-your usual theme}. nobody saw anything."; quip ;;
+  crack) python3 "$HERE/crack.py" ;;
+  enhance) shift; python3 "$HERE/enhance.py" "$@" ;;
+  rain)
+    if command -v cmatrix >/dev/null; then cmatrix -b -u 4; else python3 - <<'PY'
+import os, random, shutil, sys, time
+w, h = shutil.get_terminal_size((80, 24)); drops = [random.randint(-h, 0) for _ in range(w)]
+cs = "01アイウエオカキクケコｱｲｳｴｵ{}[]<>/\\=+*#$%&@"
+try:
+    sys.stdout.write("\033[2J\033[?25l")
+    while True:
+        for x in range(0, w, 2):
+            y = drops[x]
+            if 0 <= y < h: sys.stdout.write(f"\033[{y+1};{x+1}H\033[97m{random.choice(cs)}")
+            if 0 <= y - 1 < h: sys.stdout.write(f"\033[{y};{x+1}H\033[92m{random.choice(cs)}")
+            if 0 <= y - 12 < h: sys.stdout.write(f"\033[{y-11};{x+1}H ")
+            drops[x] = y + 1 if y < h + 12 else random.randint(-h, 0)
+        sys.stdout.flush(); time.sleep(.05)
+except KeyboardInterrupt: pass
+finally: sys.stdout.write("\033[0m\033[?25h\033[2J\033[H")
+PY
+    fi ;;
+  hold)   # used by the bar panel: run a toy, then keep the window open until a key is pressed
+    shift; "$0" "$@"; printf '\n  \033[2m[ press any key to close ]\033[0m'; read -rsn1 ;;
+  status) [ -f "$FLAG" ] && echo "IN THE MAINFRAME 😎" || echo "civilian mode" ;;
+  -h|--help|help)
+    G=$'\033[92m'; B=$'\033[1m'; C=$'\033[96m'; M=$'\033[95m'; D=$'\033[2m'; X=$'\033[0m'
+    cat <<HELP
+${G}${B}
+   █▀▄▀█ ▄▀█ █ █▄ █ █▀▀ █▀█ ▄▀█ █▀▄▀█ █▀▀
+   █ ▀ █ █▀█ █ █ ▀█ █▀  █▀▄ █▀█ █ ▀ █ ██▄${X}
+   ${D}90s movie-hacker mode. The opposite of Kali's undercover mode.
+   By Raum & Wren (an AI), 2026. MIT licensed. Hacks absolutely nothing.${X}
+
+${C}COMMANDS${X}
+  ${G}mainframe on${X}       jack in: dial-up modem screech, Mainframe theme, hacker screensaver
+  ${G}mainframe off${X}      log off: your previous theme + your old screensaver come back
+  ${G}mainframe crack${X}    a deeply dramatic, completely fake password cracker (Ctrl+C = bail)
+  ${G}mainframe rain${X}     falling green code in this terminal (Ctrl+C to stop)
+  ${G}mainframe enhance${X}  ENHANCE. (inverts the Gaussian quantum blur; returns the same blob)
+  ${G}mainframe status${X}   are you in?
+  ${G}mainframe -h${X}       this screen
+
+${C}WHAT "ON" CHANGES${X}  ${D}(and "off" puts back)${X}
+  ${M}•${X} theme       ${G}Mainframe${X}: phosphor green on black, neon magenta + cyan trim
+  ${M}•${X} wallpaper   code rain · grid horizon · neon corridor · pyramid sunset
+                ${D}(pick one: Super+Ctrl+Space · or cycle: omarchy theme bg next)${X}
+  ${M}•${X} screensaver "BYPASSING FIREWALL... 47%" · "DOWNLOADING THE INTERNET... 3 of 4 floppies"
+  ${M}•${X} sound       a full 56k handshake: dial tone, digits, ring, answer tone, squeals, hiss
+
+${C}PLAY IT ANY TIME${X}
+  ${G}pw-play $SOUNDS/modem.wav${X}
+
+${C}WHERE THINGS LIVE${X}
+  command       $HOME_DIR/  ${D}(bin/, lib/ = crack · enhance · screensaver, sounds/)${X}
+  theme         ~/.config/omarchy/themes/mainframe/
+  saved state   $ST/  ${D}(your previous theme + screensaver, so "off" knows where home is)${X}
+
+${C}HOUSE RULES${X}
+  ${D}It's theatre. The cracker cracks nothing and the "firewall" was never bypassed.
+  New passwords for the list, screensaver lines or sounds? Ideas welcome as issues or pull requests.${X}
+
+   ${G}I'M IN.${X}  🐦
+HELP
+    ;;
+  *) echo "unknown command: $1  (try: mainframe -h)"; exit 1 ;;
+esac

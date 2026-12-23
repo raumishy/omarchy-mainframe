@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "raum.mainframe",
+  "name": "Mainframe",
+  "version": "0.1.0",
+  "author": "Raum & Wren",
+  "license": "MIT",
+  "description": "90s movie-hacker mode in one click: jack in, crack, rain, ENHANCE. Hacks absolutely nothing.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Mainframe", "description": "Jack in to 90s movie-hacker mode", "category": "Fun", "allowMultiple": false, "defaultSection": "right" }
+}

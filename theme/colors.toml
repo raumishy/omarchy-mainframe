@@ -1,0 +1,32 @@
+# Mainframe: 90s movie-hacker mode (Raum & Wren, 2026-12-21). Phosphor green, neon magenta + cyan.
+mode = "dark"
+
+accent = "#39ff14"
+selection = "#0f3d1a"
+muted = "#14361f"
+
+background = "#050806"
+dark_background = "#030504"
+darker_background = "#010201"
+lighter_background = "#0b140d"
+
+foreground = "#5cff6a"
+dark_foreground = "#1f7a2b"
+light_foreground = "#9dffa6"
+bright_foreground = "#d8ffdc"
+
+red = "#ff3366"
+yellow = "#f6ff00"
+orange = "#ff9f1c"
+green = "#39ff14"
+cyan = "#00f0ff"
+blue = "#3d8bff"
+magenta = "#ff2bd6"
+brown = "#a0522d"
+
+bright_red = "#ff6f91"
+bright_yellow = "#fbff6b"
+bright_green = "#8cff7a"
+bright_cyan = "#7ff8ff"
+bright_blue = "#7fb2ff"
+bright_magenta = "#ff7ae6"
