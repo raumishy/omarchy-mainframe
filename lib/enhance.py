@@ -22,7 +22,7 @@ def picture(name):
         return
     with open(os.path.join(ALBUM, name + ".ans")) as f:
         for l in f: out("   " + l, .004)
-NICE = {"llama": "a llama", "sweet-potatoes": "several deeply concerning potatoes", "rubber-duck": "a rubber duck",
+NICE = {"llama": "a llama", "sweet-potatoes": "delightful carbohydrates, hiding their surely diabolical intent", "rubber-duck": "a rubber duck",
         "capybara": "a capybara (unbothered)", "pineapple": "a pineapple", "sloth": "a sloth, mid-salad", "toaster": "toast. just toast.",
         "garden-gnome": "a garden gnome. he knows what you did.", "lighthouse": "a lighthouse in a storm",
         "not-a-single-sock": "a single sock (it's two socks)", "blob": "the same blob as always"}
